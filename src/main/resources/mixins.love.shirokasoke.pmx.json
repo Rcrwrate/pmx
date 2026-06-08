@@ -1,0 +1,15 @@
+{
+    "required": true,
+    "minVersion": "0.7.11",
+    "package": "love.shirokasoke.pmx.mixin",
+    "refmap": "mixins.love.shirokasoke.pmx.refmap.json",
+    "target": "@env(DEFAULT)",
+    "compatibilityLevel": "JAVA_8",
+    "mixins": [
+    ],
+    "client": [
+        "PlayerRendererMixin"
+    ],
+    "server": [
+    ]
+}

@@ -5,3 +5,8 @@ mkdir -p /usr/lib/jvm/jbr25/
 mv jbrsdk_jcef-25.0.2-linux-x64-b300.57/* /usr/lib/jvm/jbr25/
 rm -rf /workspace/jbrsdk_jcef-25.0.2-linux-x64-b300.57/
 rm -rf /workspace/jbrsdk_jcef-25.0.2-linux-x64-b300.57.tar.gz
+
+/root/.vscode-server/bin/$VSCODE_COMMIT_ID/bin/code-server --server-data-dir /root/.vscode-server --telemetry-level all \
+    --install-extension vscjava.vscode-gradle \
+    --install-extension vscjava.vscode-java-pack 
+    # --install-extension georgewfraser.vscode-javac
