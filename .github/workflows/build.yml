@@ -2,8 +2,6 @@ name: Build & Release
 
 on:
   push:
-    tags:
-      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,6 +20,11 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Build Windows x64 DLL
         run: cargo build --release --manifest-path rust_engine/Cargo.toml
