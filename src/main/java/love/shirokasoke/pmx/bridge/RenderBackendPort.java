@@ -56,6 +56,10 @@ public interface RenderBackendPort {
     int copyMaterialMorphResultsToBuffer(long handle, ByteBuffer buffer);
 
     // ===== Animation =====
+    long loadAnimation(long modelHandle, String filePath);
+
+    void deleteAnimation(long animHandle);
+
     void changeModelAnim(long handle, long anim, long layer);
 
     void transitionLayerTo(long handle, long layer, long anim, float transitionTime);

@@ -51,6 +51,14 @@ public class ToonShaderCpu {
     public void initialize() {
         if (initialized) return;
 
+        // Software renderers (llvmpipe, swrast) have bugs with custom shaders
+        // mixing fixed-function and programmable pipeline. Skip toon shader.
+        String renderer = org.lwjgl.opengl.GL11.glGetString(GL11.GL_RENDERER);
+        if (renderer != null && (renderer.contains("llvmpipe") || renderer.contains("softpipe"))) {
+            PmxMod.LOG.warn("Software renderer detected ({}), toon shader disabled", renderer);
+            return;
+        }
+
         try {
             String vertSource = loadResource("/assets/love.shirokasoke.pmx/shaders/toon_main_body.vert");
             String fragSource = loadResource("/assets/love.shirokasoke.pmx/shaders/toon_main_body.frag");

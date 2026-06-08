@@ -17,6 +17,7 @@ import org.lwjgl.util.vector.Vector3f;
 import love.shirokasoke.pmx.PmxMod;
 import love.shirokasoke.pmx.bridge.RenderBackendPort;
 import love.shirokasoke.pmx.model.ModelInstance;
+import love.shirokasoke.pmx.model.anim.AnimationLibrary;
 import love.shirokasoke.pmx.model.render.RenderScene;
 import love.shirokasoke.pmx.render.ModelMaterial;
 import love.shirokasoke.pmx.render.shader.ToonShaderCpu;
@@ -78,6 +79,9 @@ public class OpenGlModelInstance implements ModelInstance {
 
     // Working quaternion
     private final Quaternion workingQuat = new Quaternion();
+
+    // Animation library
+    private AnimationLibrary animationLibrary;
 
     // Animation layer count
     private static final long LAYER_COUNT = 3;
@@ -265,11 +269,13 @@ public class OpenGlModelInstance implements ModelInstance {
         // Update model
         onUpdate(tickDelta);
 
-        // Load sub-mesh data
+        // Load sub-mesh data (reset buffer position before native write)
+        subMeshDataBuf.clear();
         backend.batchGetSubMeshData(modelHandle, subMeshDataBuf);
 
         // Load material morph results
         if (matMorphCount > 0) {
+            matMorphBuf.clear();
             backend.copyMaterialMorphResultsToBuffer(modelHandle, matMorphBuf);
         }
 
@@ -294,6 +300,11 @@ public class OpenGlModelInstance implements ModelInstance {
             lastBlockLight = blockLight;
             lastSkyLight = skyLight;
         }
+
+        // Enable client states before specifying vertex arrays
+        GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
+        GL11.glEnableClientState(GL11.GL_NORMAL_ARRAY);
+        GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, posVbo);
         GL11.glVertexPointer(3, GL11.GL_FLOAT, 0, 0);
@@ -332,7 +343,18 @@ public class OpenGlModelInstance implements ModelInstance {
         }
 
         GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, 0);
+
+        // Disable client states BEFORE unbinding vertex buffer — prevents
+        // dangling pointer references on buggy software renderers (swrast).
+        GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
+        GL11.glDisableClientState(GL11.GL_NORMAL_ARRAY);
+        GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
+
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+
+        // Restore texture and blend to clean defaults
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void renderToon(ToonShaderCpu shader, int blockLight, int skyLight) {
@@ -385,6 +407,13 @@ public class OpenGlModelInstance implements ModelInstance {
 
         disableAttributes(shader);
         shader.unbind();
+
+        // Reset vertex attrib pointers to avoid dangling references on swrast
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+        GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, 0);
+
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void drawSubMeshes() {
@@ -438,14 +467,18 @@ public class OpenGlModelInstance implements ModelInstance {
     private void uploadDynamicBuffers() {
         // Upload updated positions from native engine
         long posData = backend.getPositionDataAddress(modelHandle);
+        posBuffer.clear();
         backend.copyNativeDataToBuffer(posBuffer, posData, vertexCount * 12);
+        posBuffer.flip();
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, posVbo);
         GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER, 0, posBuffer);
 
         // Upload updated normals from native engine
         long norData = backend.getNormalDataAddress(modelHandle);
+        norBuffer.clear();
         backend.copyNativeDataToBuffer(norBuffer, norData, vertexCount * 12);
+        norBuffer.flip();
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, normalVbo);
         GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER, 0, norBuffer);
@@ -453,7 +486,6 @@ public class OpenGlModelInstance implements ModelInstance {
         // Upload UV morph if present
         if (hasUvMorph) {
             backend.copyRealtimeUVsToBuffer(modelHandle, uv2Buffer);
-            // UV morph data is uploaded to uv2Buffer for shader access
         }
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
@@ -573,6 +605,14 @@ public class OpenGlModelInstance implements ModelInstance {
     @Override
     public String getModelName() {
         return modelName;
+    }
+
+    public AnimationLibrary getAnimationLibrary() {
+        return animationLibrary;
+    }
+
+    public void setAnimationLibrary(AnimationLibrary lib) {
+        this.animationLibrary = lib;
     }
 
     private static String extractName(String dir) {
