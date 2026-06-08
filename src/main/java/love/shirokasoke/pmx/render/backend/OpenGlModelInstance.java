@@ -262,6 +262,9 @@ public class OpenGlModelInstance implements ModelInstance {
         int packedLight, RenderScene scene) {
         if (modelHandle == 0) return;
 
+        // Save full GL state — glPopAttrib at the end guarantees no 1282
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+
         // Decode light
         int blockLight = packedLight & 0xFFFF;
         int skyLight = (packedLight >> 16) & 0xFFFF;
@@ -288,6 +291,14 @@ public class OpenGlModelInstance implements ModelInstance {
         } else {
             renderStandard(blockLight, skyLight);
         }
+
+        // Cleanup: unbind our VBOs and shader (not covered by glPopAttrib)
+        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+        GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, 0);
+        GL20.glUseProgram(0);
+
+        // Restore ALL other state: enable bits, textures, lighting, blend, etc.
+        GL11.glPopAttrib();
     }
 
     private void renderStandard(int blockLight, int skyLight) {
@@ -342,19 +353,6 @@ public class OpenGlModelInstance implements ModelInstance {
             GL11.glDrawElements(GL11.GL_TRIANGLES, vertCount, indexType, indexOffset);
         }
 
-        GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, 0);
-
-        // Disable client states BEFORE unbinding vertex buffer — prevents
-        // dangling pointer references on buggy software renderers (swrast).
-        GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
-        GL11.glDisableClientState(GL11.GL_NORMAL_ARRAY);
-        GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
-
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
-
-        // Restore texture and blend to clean defaults
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void renderToon(ToonShaderCpu shader, int blockLight, int skyLight) {
@@ -407,13 +405,6 @@ public class OpenGlModelInstance implements ModelInstance {
 
         disableAttributes(shader);
         shader.unbind();
-
-        // Reset vertex attrib pointers to avoid dangling references on swrast
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
-        GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, 0);
-
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void drawSubMeshes() {
