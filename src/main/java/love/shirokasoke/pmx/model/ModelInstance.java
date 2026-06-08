@@ -1,10 +1,10 @@
 package love.shirokasoke.pmx.model;
 
-import love.shirokasoke.pmx.bridge.RenderBackendPort;
-import love.shirokasoke.pmx.model.render.RenderScene;
 import net.minecraft.entity.Entity;
-import org.lwjgl.util.vector.Matrix4f;
+
 import org.lwjgl.util.vector.Vector3f;
+
+import love.shirokasoke.pmx.model.render.RenderScene;
 
 /**
  * 模型实例接口 - 定义加载的 MMD 模型的运行时能力。
@@ -22,9 +22,8 @@ public interface ModelInstance {
     String getModelName();
 
     /** 渲染模型 */
-    void render(Entity entity, float entityYaw, float entityPitch,
-                Vector3f entityTranslation, float tickDelta,
-                int packedLight, RenderScene scene);
+    void render(Entity entity, float entityYaw, float entityPitch, Vector3f entityTranslation, float tickDelta,
+        int packedLight, RenderScene scene);
 
     /** 更新模型（动画 + 蒙皮 + 物理） */
     void onUpdate(float deltaTime);

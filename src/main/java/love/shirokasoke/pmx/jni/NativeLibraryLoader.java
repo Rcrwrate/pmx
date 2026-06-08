@@ -13,7 +13,6 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import love.shirokasoke.pmx.PmxMod;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -22,6 +21,7 @@ import org.apache.logging.log4j.Logger;
  * 迁移自 MC-MMD-rust 1.20.x 的 NativeLibraryLoader。
  */
 public final class NativeLibraryLoader {
+
     private static final Logger LOG = LogManager.getLogger();
 
     private static final boolean isAndroid;
@@ -33,17 +33,19 @@ public final class NativeLibraryLoader {
     private static final boolean isRiscv64;
 
     static {
-        String os = System.getProperty("os.name").toLowerCase();
+        String os = System.getProperty("os.name")
+            .toLowerCase();
         isWindows = os.contains("windows");
         isMacOS = os.contains("mac");
 
-        String arch = System.getProperty("os.arch").toLowerCase();
+        String arch = System.getProperty("os.arch")
+            .toLowerCase();
         isArm64 = arch.contains("aarch64") || arch.contains("arm64");
         isLoongArch64 = arch.contains("loongarch64") || arch.contains("loong64");
         isRiscv64 = arch.contains("riscv64");
 
         boolean androidDetected = false;
-        String[] launcherEnvKeys = {"FCL_NATIVEDIR", "POJAV_NATIVEDIR", "MOD_ANDROID_RUNTIME", "FCL_VERSION_CODE"};
+        String[] launcherEnvKeys = { "FCL_NATIVEDIR", "POJAV_NATIVEDIR", "MOD_ANDROID_RUNTIME", "FCL_VERSION_CODE" };
         for (String key : launcherEnvKeys) {
             String val = System.getenv(key);
             if (val != null && !val.isEmpty()) {
@@ -55,7 +57,7 @@ public final class NativeLibraryLoader {
             String androidRoot = System.getenv("ANDROID_ROOT");
             String androidData = System.getenv("ANDROID_DATA");
             androidDetected = (androidRoot != null && !androidRoot.isEmpty())
-                    || (androidData != null && !androidData.isEmpty());
+                || (androidData != null && !androidData.isEmpty());
         }
         if (!androidDetected) {
             try {
@@ -63,8 +65,10 @@ public final class NativeLibraryLoader {
             } catch (Exception ignored) {}
         }
         if (!androidDetected) {
-            String vendor = System.getProperty("java.vendor", "").toLowerCase();
-            String vmName = System.getProperty("java.vm.name", "").toLowerCase();
+            String vendor = System.getProperty("java.vendor", "")
+                .toLowerCase();
+            String vmName = System.getProperty("java.vm.name", "")
+                .toLowerCase();
             androidDetected = vendor.contains("android") || vmName.contains("dalvik") || vmName.contains("art");
         }
         isAndroid = androidDetected;
@@ -105,15 +109,13 @@ public final class NativeLibraryLoader {
     }
 
     private static List<NativeLibrarySpec> resolveLibrariesForCurrentPlatform() {
-        String libName = isWindows ? "mmd_engine.dll"
-                : isMacOS ? "libmmd_engine.dylib"
-                : "libmmd_engine.so";
+        String libName = isWindows ? "mmd_engine.dll" : isMacOS ? "libmmd_engine.dylib" : "libmmd_engine.so";
 
         if (isAndroid) {
             String archDir = isArm64 ? "android-arm64" : "android-amd64";
             return java.util.Arrays.asList(
-                    new NativeLibrarySpec("/natives/" + archDir + "/libc++_shared.so", "libc++_shared.so"),
-                    new NativeLibrarySpec("/natives/" + archDir + "/libmmd_engine.so", "libmmd_engine.so"));
+                new NativeLibrarySpec("/natives/" + archDir + "/libc++_shared.so", "libc++_shared.so"),
+                new NativeLibrarySpec("/natives/" + archDir + "/libmmd_engine.so", "libmmd_engine.so"));
         }
 
         String archDir;
@@ -129,19 +131,20 @@ public final class NativeLibraryLoader {
         }
         LOG.info("Detected platform: " + archDir + " (" + System.getProperty("os.name") + ")");
 
-        return java.util.Arrays.asList(
-                new NativeLibrarySpec("/natives/" + archDir + "/" + libName, libName));
+        return java.util.Arrays.asList(new NativeLibrarySpec("/natives/" + archDir + "/" + libName, libName));
     }
 
     private static void loadBundledLibrary(NativeLibrarySpec library) {
         Path extractedPath = extractBundledLibrary(library);
         try {
-            System.load(extractedPath.toAbsolutePath().toString());
+            System.load(
+                extractedPath.toAbsolutePath()
+                    .toString());
             LOG.info("Loaded native library: " + library.fileName());
         } catch (Error error) {
             throw new UnsatisfiedLinkError(
-                    "Failed to load native library: " + library.resourcePath()
-                            + " -> " + extractedPath + ": " + error.getMessage());
+                "Failed to load native library: " + library
+                    .resourcePath() + " -> " + extractedPath + ": " + error.getMessage());
         }
     }
 
@@ -151,7 +154,9 @@ public final class NativeLibraryLoader {
         // Check if already extracted
         if (Files.exists(targetPath)) {
             try {
-                System.load(targetPath.toAbsolutePath().toString());
+                System.load(
+                    targetPath.toAbsolutePath()
+                        .toString());
                 LOG.debug("Native library already extracted at: " + targetPath);
                 return targetPath;
             } catch (Error ignored) {
@@ -168,7 +173,7 @@ public final class NativeLibraryLoader {
             return targetPath;
         } catch (IOException exception) {
             throw new UnsatisfiedLinkError(
-                    "Failed to extract native library: " + library.resourcePath() + " -> " + targetPath);
+                "Failed to extract native library: " + library.resourcePath() + " -> " + targetPath);
         }
     }
 
@@ -191,8 +196,8 @@ public final class NativeLibraryLoader {
 
                 Path directory = Files.createTempDirectory(root, TEMP_DIR_PREFIX);
                 markForDeletionOnExit(directory);
-                Runtime.getRuntime().addShutdownHook(new Thread(
-                        () -> deleteRecursively(directory), "pmx-native-cleanup"));
+                Runtime.getRuntime()
+                    .addShutdownHook(new Thread(() -> deleteRecursively(directory), "pmx-native-cleanup"));
                 LOG.info("Native library temp dir: " + directory.toAbsolutePath());
                 return directory;
             } catch (IOException exception) {
@@ -207,29 +212,39 @@ public final class NativeLibraryLoader {
 
         String tmpdir = System.getProperty("java.io.tmpdir");
         if (tmpdir != null && !tmpdir.isEmpty()) {
-            candidates.add(Paths.get(tmpdir).toAbsolutePath().normalize());
+            candidates.add(
+                Paths.get(tmpdir)
+                    .toAbsolutePath()
+                    .normalize());
         }
 
         if (isAndroid) {
-            for (String key : new String[]{"MOD_ANDROID_RUNTIME", "POJAV_NATIVEDIR", "FCL_NATIVEDIR"}) {
+            for (String key : new String[] { "MOD_ANDROID_RUNTIME", "POJAV_NATIVEDIR", "FCL_NATIVEDIR" }) {
                 String val = System.getenv(key);
                 if (val != null && !val.isEmpty()) {
-                    candidates.add(Paths.get(val).toAbsolutePath().normalize());
+                    candidates.add(
+                        Paths.get(val)
+                            .toAbsolutePath()
+                            .normalize());
                 }
             }
         }
 
         String home = System.getProperty("user.home");
         if (home != null && !home.isEmpty()) {
-            candidates.add(Paths.get(home).toAbsolutePath().normalize());
+            candidates.add(
+                Paths.get(home)
+                    .toAbsolutePath()
+                    .normalize());
         }
 
-        return List.copyOf(candidates);
+        return new java.util.ArrayList<>(candidates);
     }
 
     private static void markForDeletionOnExit(Path path) {
         try {
-            path.toFile().deleteOnExit();
+            path.toFile()
+                .deleteOnExit();
         } catch (Exception ignored) {}
     }
 
@@ -237,6 +252,7 @@ public final class NativeLibraryLoader {
         if (path == null || !Files.exists(path)) return;
         try {
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
+
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                     Files.deleteIfExists(file);
@@ -258,8 +274,8 @@ public final class NativeLibraryLoader {
         try {
             String rustVersion = instance.GetVersion();
             if (!LIBRARY_VERSION.equals(rustVersion)) {
-                LOG.warn("Native library version mismatch! Java expects: "
-                        + LIBRARY_VERSION + ", Rust: " + rustVersion);
+                LOG.warn(
+                    "Native library version mismatch! Java expects: " + LIBRARY_VERSION + ", Rust: " + rustVersion);
             }
         } catch (Exception | Error e) {
             LOG.warn("Version verification failed: " + e.getMessage());
@@ -267,6 +283,7 @@ public final class NativeLibraryLoader {
     }
 
     private static class NativeLibrarySpec {
+
         final String resourcePath;
         final String fileName;
 
@@ -275,7 +292,12 @@ public final class NativeLibraryLoader {
             this.fileName = fileName;
         }
 
-        String resourcePath() { return resourcePath; }
-        String fileName() { return fileName; }
+        String resourcePath() {
+            return resourcePath;
+        }
+
+        String fileName() {
+            return fileName;
+        }
     }
 }

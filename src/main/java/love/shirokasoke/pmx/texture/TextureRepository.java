@@ -3,22 +3,24 @@ package love.shirokasoke.pmx.texture;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import love.shirokasoke.pmx.PmxMod;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.util.ResourceLocation;
+
 import org.lwjgl.opengl.GL11;
+
+import love.shirokasoke.pmx.PmxMod;
 
 /**
  * 纹理仓库 - 管理 MMD 模型纹理的加载/卸载/引用计数。
  * 迁移并简化自 MC-MMD-rust 1.20.x 的 TextureRepository。
  */
 public final class TextureRepository {
+
     private static final Map<String, TextureEntry> textures = new ConcurrentHashMap<>();
     private static final Map<String, Integer> refCounts = new ConcurrentHashMap<>();
 
     public static class TextureEntry {
+
         public final int texId;
         public final boolean hasAlpha;
 

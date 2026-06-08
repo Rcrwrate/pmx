@@ -5,17 +5,15 @@ package love.shirokasoke.pmx.render;
  * 迁移自 MC-MMD-rust 1.20.x 的 ModelMaterial。
  */
 public class ModelMaterial {
+
     public int tex = 0;
     public boolean hasAlpha = false;
     public String name = "";
     public String texturePath = "";
     public boolean ownsTexture = false;
 
-    private static final String[] FACIAL_TOKENS = {
-        "eye", "瞳", "目", "eyes", "eyebrow", "眉", "eyebrow",
-        "mouth", "唇", "口", "lip", "teeth", "歯", "tongue", "舌",
-        "highlight", "ハイライト", "specular"
-    };
+    private static final String[] FACIAL_TOKENS = { "eye", "瞳", "目", "eyes", "eyebrow", "眉", "eyebrow", "mouth", "唇",
+        "口", "lip", "teeth", "歯", "tongue", "舌", "highlight", "ハイライト", "specular" };
 
     private Boolean facialCache = null;
 

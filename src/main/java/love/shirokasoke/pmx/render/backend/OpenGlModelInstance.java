@@ -6,6 +6,14 @@ import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.entity.Entity;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.util.vector.Quaternion;
+import org.lwjgl.util.vector.Vector3f;
+
 import love.shirokasoke.pmx.PmxMod;
 import love.shirokasoke.pmx.bridge.RenderBackendPort;
 import love.shirokasoke.pmx.model.ModelInstance;
@@ -13,14 +21,6 @@ import love.shirokasoke.pmx.model.render.RenderScene;
 import love.shirokasoke.pmx.render.ModelMaterial;
 import love.shirokasoke.pmx.render.shader.ToonShaderCpu;
 import love.shirokasoke.pmx.texture.TextureRepository;
-import net.minecraft.entity.Entity;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL20;
-import org.lwjgl.util.vector.Quaternion;
-import org.lwjgl.util.vector.Vector3f;
-import org.lwjgl.util.vector.Matrix4f;
 
 /**
  * OpenGL 模型实例 - CPU蒙皮版本的 MMD 模型渲染数据。
@@ -82,8 +82,7 @@ public class OpenGlModelInstance implements ModelInstance {
     // Animation layer count
     private static final long LAYER_COUNT = 3;
 
-    public OpenGlModelInstance(RenderBackendPort backend, long modelHandle,
-                               String modelDir, String modelName) {
+    public OpenGlModelInstance(RenderBackendPort backend, long modelHandle, String modelDir, String modelName) {
         this.backend = backend;
         this.modelHandle = modelHandle;
         this.modelDir = modelDir;
@@ -146,8 +145,7 @@ public class OpenGlModelInstance implements ModelInstance {
 
         // Determine index type
         indexType = indexElementSize == 1 ? GL11.GL_UNSIGNED_BYTE
-                : indexElementSize == 2 ? GL11.GL_UNSIGNED_SHORT
-                : GL11.GL_UNSIGNED_INT;
+            : indexElementSize == 2 ? GL11.GL_UNSIGNED_SHORT : GL11.GL_UNSIGNED_INT;
 
         // Load materials
         int matCount = backend.getMaterialCount(modelHandle);
@@ -224,8 +222,12 @@ public class OpenGlModelInstance implements ModelInstance {
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
 
         // Matrix buffers
-        modelViewMatBuf = ByteBuffer.allocateDirect(16 * 4).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
-        projMatBuf = ByteBuffer.allocateDirect(16 * 4).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        modelViewMatBuf = ByteBuffer.allocateDirect(16 * 4)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .asFloatBuffer();
+        projMatBuf = ByteBuffer.allocateDirect(16 * 4)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .asFloatBuffer();
 
         // Sub-mesh data
         subMeshCount = backend.getSubMeshCount(modelHandle);
@@ -252,9 +254,8 @@ public class OpenGlModelInstance implements ModelInstance {
     }
 
     @Override
-    public void render(Entity entity, float entityYaw, float entityPitch,
-                       Vector3f entityTranslation, float tickDelta,
-                       int packedLight, RenderScene scene) {
+    public void render(Entity entity, float entityYaw, float entityPitch, Vector3f entityTranslation, float tickDelta,
+        int packedLight, RenderScene scene) {
         if (modelHandle == 0) return;
 
         // Decode light
@@ -314,8 +315,7 @@ public class OpenGlModelInstance implements ModelInstance {
             subMeshDataBuf.getInt(); // padding
             subMeshDataBuf.getInt(); // padding
 
-            ModelMaterial mat = materialId >= 0 && materialId < materials.length
-                    ? materials[materialId] : null;
+            ModelMaterial mat = materialId >= 0 && materialId < materials.length ? materials[materialId] : null;
 
             if (mat != null && mat.tex > 0) {
                 GL11.glBindTexture(GL11.GL_TEXTURE_2D, mat.tex);
@@ -396,8 +396,7 @@ public class OpenGlModelInstance implements ModelInstance {
             subMeshDataBuf.getInt();
             subMeshDataBuf.getInt();
 
-            ModelMaterial mat = materialId >= 0 && materialId < materials.length
-                    ? materials[materialId] : null;
+            ModelMaterial mat = materialId >= 0 && materialId < materials.length ? materials[materialId] : null;
 
             if (mat != null && mat.tex > 0) {
                 GL11.glBindTexture(GL11.GL_TEXTURE_2D, mat.tex);
@@ -421,8 +420,7 @@ public class OpenGlModelInstance implements ModelInstance {
             subMeshDataBuf.getInt();
             subMeshDataBuf.getInt();
 
-            ModelMaterial mat = materialId >= 0 && materialId < materials.length
-                    ? materials[materialId] : null;
+            ModelMaterial mat = materialId >= 0 && materialId < materials.length ? materials[materialId] : null;
 
             // Skip facial features for outline
             if (mat != null && mat.isFacialFeature()) continue;
@@ -465,8 +463,8 @@ public class OpenGlModelInstance implements ModelInstance {
         ByteBuffer lmBuf = ByteBuffer.allocateDirect(vertexCount * 8);
         lmBuf.order(ByteOrder.LITTLE_ENDIAN);
         for (int i = 0; i < vertexCount; i++) {
-            lmBuf.putShort((short)(blockLight & 0xFFFF));
-            lmBuf.putShort((short)(skyLight & 0xFFFF));
+            lmBuf.putShort((short) (blockLight & 0xFFFF));
+            lmBuf.putShort((short) (skyLight & 0xFFFF));
         }
         lmBuf.flip();
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, uv1Vbo);
@@ -553,7 +551,7 @@ public class OpenGlModelInstance implements ModelInstance {
     public long getVramUsage() {
         long size = 0;
         size += (long) vertexCount * 12 * 2; // pos + normal
-        size += (long) vertexCount * 8 * 4;  // uv0 + uv1 + color + index
+        size += (long) vertexCount * 8 * 4; // uv0 + uv1 + color + index
         return size;
     }
 
@@ -563,13 +561,19 @@ public class OpenGlModelInstance implements ModelInstance {
     }
 
     @Override
-    public long getModelHandle() { return modelHandle; }
+    public long getModelHandle() {
+        return modelHandle;
+    }
 
     @Override
-    public String getModelDir() { return modelDir; }
+    public String getModelDir() {
+        return modelDir;
+    }
 
     @Override
-    public String getModelName() { return modelName; }
+    public String getModelName() {
+        return modelName;
+    }
 
     private static String extractName(String dir) {
         if (dir == null) return "unknown";
@@ -582,6 +586,7 @@ public class OpenGlModelInstance implements ModelInstance {
      * 兼容层 - 为可能不支持 VAO 的 OpenGL 环境提供回退。
      */
     private static class GL30Compat {
+
         static int glGenVertexArrays() {
             try {
                 return org.lwjgl.opengl.GL30.glGenVertexArrays();

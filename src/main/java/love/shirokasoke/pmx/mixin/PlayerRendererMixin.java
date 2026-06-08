@@ -1,25 +1,21 @@
 package love.shirokasoke.pmx.mixin;
 
-import love.shirokasoke.pmx.PmxMod;
+import net.minecraft.client.entity.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.RenderPlayer;
+import net.minecraft.entity.EntityLivingBase;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Vector3f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 import love.shirokasoke.pmx.client.ClientBootstrap;
 import love.shirokasoke.pmx.model.ModelRepository;
 import love.shirokasoke.pmx.model.render.MutableRenderPose;
 import love.shirokasoke.pmx.model.render.RenderScene;
 import love.shirokasoke.pmx.render.backend.OpenGlModelInstance;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.model.ModelBiped;
-import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.client.renderer.entity.RendererLivingEntity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.vector.Vector3f;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Mixin for RenderPlayer to inject MMD model rendering.
@@ -28,18 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RenderPlayer.class)
 public abstract class PlayerRendererMixin {
 
-    @Shadow
-    protected abstract void renderSpecials(AbstractClientPlayer player, float partialTicks);
+    // renderSpecials not directly available in 1.7.10 RenderPlayer;
+    // armor/held items are rendered separately in the RenderLiving pipeline.
 
     /**
      * Replace the doRender method to use MMD model rendering.
      */
-    @Inject(method = "doRender",
-            at = @At("HEAD"),
-            cancellable = true,
-            require = 0)
-    public void pmx$doRender(EntityLivingBase entity, double x, double y, double z,
-                             float entityYaw, float partialTicks, CallbackInfo ci) {
+    @Inject(method = "doRender", at = @At("HEAD"), cancellable = true, require = 0)
+    public void pmx$doRender(EntityLivingBase entity, double x, double y, double z, float entityYaw, float partialTicks,
+        CallbackInfo ci) {
         if (!(entity instanceof AbstractClientPlayer)) return;
         AbstractClientPlayer player = (AbstractClientPlayer) entity;
 
@@ -88,26 +81,21 @@ public abstract class PlayerRendererMixin {
             int lx = (int) Math.floor(x);
             int ly = (int) Math.floor(y + height);
             int lz = (int) Math.floor(z);
-            int sky = entity.worldObj.getSkyBlockTypeBrightness(
-                    net.minecraft.world.EnumSkyBlock.Sky, lx, ly, lz);
-            int block = entity.worldObj.getSkyBlockTypeBrightness(
-                    net.minecraft.world.EnumSkyBlock.Block, lx, ly, lz);
+            int sky = entity.worldObj.getSkyBlockTypeBrightness(net.minecraft.world.EnumSkyBlock.Sky, lx, ly, lz);
+            int block = entity.worldObj.getSkyBlockTypeBrightness(net.minecraft.world.EnumSkyBlock.Block, lx, ly, lz);
             packedLight = (sky << 20) | (block << 4);
         } catch (Exception ignored) {}
 
         // Update model position in native engine
         model.setPositionAndYaw(0, 0, 0, (float) Math.toRadians(-yaw));
-        model.setHeadAngle(
-                (float) Math.toRadians(-player.rotationPitch),
-                0, 0, true);
+        model.setHeadAngle((float) Math.toRadians(-player.rotationPitch), 0, 0, true);
 
         // Render MMD model
         Vector3f trans = new Vector3f(0, 0, 0);
-        model.render(entity, pose.bodyYaw, pose.bodyPitch, trans,
-                partialTicks, packedLight, RenderScene.WORLD);
+        model.render(entity, pose.bodyYaw, pose.bodyPitch, trans, partialTicks, packedLight, RenderScene.WORLD);
 
-        // Render armor/held items on top of MMD model
-        renderSpecials(player, partialTicks);
+        // In 1.7.10, armor/held items are rendered via RenderLiving.getArmorModel
+        // which is called separately. Skip and let vanilla handle it.
 
         GL11.glPopMatrix();
 
@@ -117,8 +105,7 @@ public abstract class PlayerRendererMixin {
 
     private void resolvePlayerPose(AbstractClientPlayer player, float partialTicks, MutableRenderPose pose) {
         pose.reset();
-        float yaw = player.prevRenderYawOffset
-                + (player.renderYawOffset - player.prevRenderYawOffset) * partialTicks;
+        float yaw = player.prevRenderYawOffset + (player.renderYawOffset - player.prevRenderYawOffset) * partialTicks;
         pose.bodyYaw = yaw;
     }
 }
