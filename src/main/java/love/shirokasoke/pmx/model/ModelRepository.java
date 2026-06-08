@@ -4,7 +4,6 @@ import java.io.File;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import love.shirokasoke.pmx.Config;
 import love.shirokasoke.pmx.PmxMod;
 import love.shirokasoke.pmx.bridge.RenderBackendPort;
 import love.shirokasoke.pmx.render.backend.OpenGlModelInstance;
@@ -101,7 +100,8 @@ public class ModelRepository {
         File pmdFile = null;
 
         for (File file : dir.listFiles()) {
-            String name = file.getName().toLowerCase();
+            String name = file.getName()
+                .toLowerCase();
             if (name.endsWith(".pmx") && pmxFile == null) {
                 pmxFile = file;
             } else if (name.endsWith(".pmd") && pmdFile == null) {

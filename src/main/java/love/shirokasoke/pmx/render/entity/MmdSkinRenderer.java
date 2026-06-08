@@ -1,5 +1,13 @@
 package love.shirokasoke.pmx.render.entity;
 
+import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.ResourceLocation;
+
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Vector3f;
+
 import love.shirokasoke.pmx.Config;
 import love.shirokasoke.pmx.PmxMod;
 import love.shirokasoke.pmx.client.ClientBootstrap;
@@ -7,13 +15,6 @@ import love.shirokasoke.pmx.model.ModelRepository;
 import love.shirokasoke.pmx.model.render.MutableRenderPose;
 import love.shirokasoke.pmx.model.render.RenderScene;
 import love.shirokasoke.pmx.render.backend.OpenGlModelInstance;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.Render;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.ResourceLocation;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.vector.Vector3f;
 
 /**
  * MMD 实体渲染器 - 将 Minecraft 实体替换为 MMD 模型渲染。
@@ -21,7 +22,9 @@ import org.lwjgl.util.vector.Vector3f;
  */
 public class MmdSkinRenderer extends Render {
 
-    private static final ResourceLocation PLACEHOLDER = new ResourceLocation(PmxMod.MODID, "textures/entity/placeholder.png");
+    private static final ResourceLocation PLACEHOLDER = new ResourceLocation(
+        PmxMod.MODID,
+        "textures/entity/placeholder.png");
 
     private final String modelName;
 
@@ -31,8 +34,7 @@ public class MmdSkinRenderer extends Render {
     }
 
     @Override
-    public void doRender(Entity entity, double x, double y, double z,
-                         float entityYaw, float partialTicks) {
+    public void doRender(Entity entity, double x, double y, double z, float entityYaw, float partialTicks) {
 
         ModelRepository repo = ClientBootstrap.getModelRepository();
         if (repo == null) return;
@@ -77,10 +79,10 @@ public class MmdSkinRenderer extends Render {
             int lightY = (int) Math.floor(y + 1.0);
             int lightZ = (int) Math.floor(z);
             int brightness = entity.worldObj.getBlockLightValue(lightX, lightY, lightZ);
-            int sky = entity.worldObj.getSkyBlockTypeBrightness(
-                    net.minecraft.world.EnumSkyBlock.Sky, lightX, lightY, lightZ);
-            int block = entity.worldObj.getSkyBlockTypeBrightness(
-                    net.minecraft.world.EnumSkyBlock.Block, lightX, lightY, lightZ);
+            int sky = entity.worldObj
+                .getSkyBlockTypeBrightness(net.minecraft.world.EnumSkyBlock.Sky, lightX, lightY, lightZ);
+            int block = entity.worldObj
+                .getSkyBlockTypeBrightness(net.minecraft.world.EnumSkyBlock.Block, lightX, lightY, lightZ);
             packedLight = (sky << 20) | (block << 4);
         } catch (Exception ignored) {}
 
@@ -105,7 +107,8 @@ public class MmdSkinRenderer extends Render {
 
         if (entity instanceof EntityLivingBase) {
             EntityLivingBase living = (EntityLivingBase) entity;
-            float yaw = living.prevRenderYawOffset + (living.renderYawOffset - living.prevRenderYawOffset) * partialTicks;
+            float yaw = living.prevRenderYawOffset
+                + (living.renderYawOffset - living.prevRenderYawOffset) * partialTicks;
             pose.bodyYaw = yaw;
         }
     }

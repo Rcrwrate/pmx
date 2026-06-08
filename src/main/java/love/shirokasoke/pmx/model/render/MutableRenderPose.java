@@ -7,6 +7,7 @@ import org.lwjgl.util.vector.Vector3f;
  * 迁移自 MC-MMD-rust 1.20.x 的 MutableRenderPose。
  */
 public class MutableRenderPose {
+
     public float bodyYaw;
     public float bodyPitch;
     public final Vector3f translation = new Vector3f();

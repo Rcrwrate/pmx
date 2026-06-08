@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
  * 迁移自 MC-MMD-rust 1.20.x 的 NativeFunc。
  */
 public class NativeFunc {
+
     private static volatile NativeFunc inst;
     private static final Object lock = new Object();
 
@@ -106,11 +107,9 @@ public class NativeFunc {
 
     public native boolean HasPhysics(long model);
 
-    public native void SetPhysicsConfig(
-            boolean enabled, float gravityY, float physicsFps,
-            int maxSubstepCount, float inertiaStrength,
-            float maxLinearVelocity, float maxAngularVelocity,
-            boolean jointsEnabled, boolean kinematicFilter, boolean debugLog);
+    public native void SetPhysicsConfig(boolean enabled, float gravityY, float physicsFps, int maxSubstepCount,
+        float inertiaStrength, float maxLinearVelocity, float maxAngularVelocity, boolean jointsEnabled,
+        boolean kinematicFilter, boolean debugLog);
 
     // ===== Morphs =====
     public native long GetMorphCount(long model);
@@ -172,13 +171,11 @@ public class NativeFunc {
     public native void GetEyeBonePosition(long model, float[] out);
 
     // ===== Bone Override =====
-    public native boolean SetBoneOverride(long model, int boneIndex,
-                                          float tx, float ty, float tz,
-                                          float qx, float qy, float qz, float qw);
+    public native boolean SetBoneOverride(long model, int boneIndex, float tx, float ty, float tz, float qx, float qy,
+        float qz, float qw);
 
-    public native boolean SetBoneOverrideByName(long model, String boneName,
-                                                float tx, float ty, float tz,
-                                                float qx, float qy, float qz, float qw);
+    public native boolean SetBoneOverrideByName(long model, String boneName, float tx, float ty, float tz, float qx,
+        float qy, float qz, float qw);
 
     public native void ClearBoneOverrides(long model);
 

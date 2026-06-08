@@ -30,9 +30,23 @@ public class RenderScene {
         this.mirror = mirror;
     }
 
-    public SceneType getSceneType() { return sceneType; }
-    public boolean isFirstPerson() { return firstPerson; }
-    public boolean isMirror() { return mirror; }
-    public boolean isWorldScene() { return sceneType == SceneType.WORLD; }
-    public boolean isInventoryScene() { return sceneType == SceneType.INVENTORY; }
+    public SceneType getSceneType() {
+        return sceneType;
+    }
+
+    public boolean isFirstPerson() {
+        return firstPerson;
+    }
+
+    public boolean isMirror() {
+        return mirror;
+    }
+
+    public boolean isWorldScene() {
+        return sceneType == SceneType.WORLD;
+    }
+
+    public boolean isInventoryScene() {
+        return sceneType == SceneType.INVENTORY;
+    }
 }

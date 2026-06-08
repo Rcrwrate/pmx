@@ -1,21 +1,23 @@
 package love.shirokasoke.pmx.render.shader;
 
-import love.shirokasoke.pmx.PmxMod;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+
 import org.lwjgl.opengl.ARBFragmentShader;
 import org.lwjgl.opengl.ARBShaderObjects;
 import org.lwjgl.opengl.ARBVertexShader;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import love.shirokasoke.pmx.PmxMod;
 
 /**
  * MMD Toon 着色器管理器 - CPU 蒙皮版本的自定义着色器。
  * 迁移并适配 1.7.10 OpenGL (使用 ARB shader)。
  */
 public class ToonShaderCpu {
+
     private static ToonShaderCpu instance;
 
     private int mainProgram = 0;
@@ -98,8 +100,13 @@ public class ToonShaderCpu {
         return initialized;
     }
 
-    public int getMainProgram() { return mainProgram; }
-    public int getOutlineProgram() { return outlineProgram; }
+    public int getMainProgram() {
+        return mainProgram;
+    }
+
+    public int getOutlineProgram() {
+        return outlineProgram;
+    }
 
     // Uniform setters
     public void setMainUniforms(float lightIntensity, float lightDirX, float lightDirY, float lightDirZ) {
@@ -119,10 +126,21 @@ public class ToonShaderCpu {
     }
 
     // Attribute locations getters
-    public int getPositionLoc() { return positionLoc; }
-    public int getNormalLoc() { return normalLoc; }
-    public int getUv0Loc() { return uv0Loc; }
-    public int getUv1Loc() { return uv1Loc; }
+    public int getPositionLoc() {
+        return positionLoc;
+    }
+
+    public int getNormalLoc() {
+        return normalLoc;
+    }
+
+    public int getUv0Loc() {
+        return uv0Loc;
+    }
+
+    public int getUv1Loc() {
+        return uv1Loc;
+    }
 
     private void cacheUniformLocations() {
         GL20.glUseProgram(mainProgram);
@@ -156,7 +174,8 @@ public class ToonShaderCpu {
         ARBShaderObjects.glShaderSourceARB(shader, source);
         ARBShaderObjects.glCompileShaderARB(shader);
 
-        if (ARBShaderObjects.glGetObjectParameteriARB(shader, ARBShaderObjects.GL_OBJECT_COMPILE_STATUS_ARB) == GL11.GL_FALSE) {
+        if (ARBShaderObjects.glGetObjectParameteriARB(shader, ARBShaderObjects.GL_OBJECT_COMPILE_STATUS_ARB)
+            == GL11.GL_FALSE) {
             String log = ARBShaderObjects.glGetInfoLogARB(shader, 1024);
             throw new RuntimeException("Shader compile error: " + log);
         }
@@ -183,7 +202,8 @@ public class ToonShaderCpu {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(is))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    sb.append(line).append('\n');
+                    sb.append(line)
+                        .append('\n');
                 }
             }
         } catch (Exception e) {

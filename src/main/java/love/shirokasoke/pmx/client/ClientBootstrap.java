@@ -1,28 +1,19 @@
 package love.shirokasoke.pmx.client;
 
-import java.util.Map;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.common.MinecraftForge;
 
-import cpw.mods.fml.client.registry.RenderingRegistry;
+import org.lwjgl.input.Keyboard;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import love.shirokasoke.pmx.Config;
 import love.shirokasoke.pmx.PmxMod;
 import love.shirokasoke.pmx.bridge.NativeBridge;
 import love.shirokasoke.pmx.bridge.RenderBackendPort;
 import love.shirokasoke.pmx.model.ModelRepository;
-import love.shirokasoke.pmx.render.entity.MmdSkinRenderer;
 import love.shirokasoke.pmx.render.shader.ToonShaderCpu;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.Render;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.client.event.RenderWorldLastEvent;
-import net.minecraftforge.common.MinecraftForge;
-import org.lwjgl.input.Keyboard;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
  * 客户端引导 - 初始化客户端渲染运行时。
@@ -36,9 +27,13 @@ public class ClientBootstrap {
 
     // Key bindings
     public static final KeyBinding KEY_RELOAD_MODELS = new KeyBinding(
-            "key.pmx.reload", Keyboard.KEY_R, "key.categories.pmx");
+        "key.pmx.reload",
+        Keyboard.KEY_R,
+        "key.categories.pmx");
     public static final KeyBinding KEY_TOGGLE_PHYSICS = new KeyBinding(
-            "key.pmx.toggle_physics", Keyboard.KEY_P, "key.categories.pmx");
+        "key.pmx.toggle_physics",
+        Keyboard.KEY_P,
+        "key.categories.pmx");
 
     private ClientBootstrap() {}
 
@@ -58,7 +53,8 @@ public class ClientBootstrap {
 
             // Initialize toon shader
             if (Config.mmdShaderEnabled) {
-                ToonShaderCpu.getInstance().initialize();
+                ToonShaderCpu.getInstance()
+                    .initialize();
             }
 
             // Register key bindings
@@ -67,7 +63,9 @@ public class ClientBootstrap {
 
             // Register client event handlers
             MinecraftForge.EVENT_BUS.register(new ClientEventHandler());
-            cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(new ClientTickHandler());
+            cpw.mods.fml.common.FMLCommonHandler.instance()
+                .bus()
+                .register(new ClientTickHandler());
 
             // Register default entity renders
             registerEntityRenders();
@@ -98,7 +96,7 @@ public class ClientBootstrap {
 
         // Example: register a render for a specific entity type
         // RenderingRegistry.registerEntityRenderingHandler(
-        //     MyCustomEntity.class, new MmdSkinRenderer("my_model_name"));
+        // MyCustomEntity.class, new MmdSkinRenderer("my_model_name"));
 
         PmxMod.LOG.info("Entity render registration complete");
     }
@@ -107,6 +105,7 @@ public class ClientBootstrap {
      * 客户端事件处理器
      */
     public static class ClientEventHandler {
+
         @SubscribeEvent
         public void onRenderWorldLast(RenderWorldLastEvent event) {
             // Stage rendering (future implementation)
@@ -117,6 +116,7 @@ public class ClientBootstrap {
      * 客户端 Tick 处理器
      */
     public static class ClientTickHandler {
+
         @SubscribeEvent
         public void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
