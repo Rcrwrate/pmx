@@ -38,3 +38,6 @@ Thumbs.db
 # WindsurfChatOpen
 .windsurfchatopen/
 .windsurfrules
+
+
+deps/bullet3
