@@ -47,6 +47,11 @@ jobs:
         with:
           targets: aarch64-pc-windows-msvc
 
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
+
       - name: Build Windows ARM64 DLL
         run: cargo build --release --manifest-path rust_engine/Cargo.toml --target aarch64-pc-windows-msvc
 
@@ -65,6 +70,11 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Build Linux x64 SO
         run: cargo build --release --manifest-path rust_engine/Cargo.toml
@@ -86,6 +96,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-unknown-linux-gnu
+
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Install cross-compilation tools
         run: |
@@ -116,6 +131,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: loongarch64-unknown-linux-gnu
+
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Install LoongArch64 cross-compilation tools
         run: |
@@ -157,6 +177,11 @@ jobs:
         with:
           targets: riscv64gc-unknown-linux-gnu
 
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
+
       - name: Install RISC-V 64 cross-compilation tools
         run: |
           sudo apt-get update
@@ -188,6 +213,11 @@ jobs:
         with:
           targets: x86_64-apple-darwin
 
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
+
       - name: Build macOS x64 dylib
         run: cargo build --release --manifest-path rust_engine/Cargo.toml --target x86_64-apple-darwin
 
@@ -209,6 +239,11 @@ jobs:
         with:
           targets: aarch64-apple-darwin
 
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
+
       - name: Build macOS ARM64 dylib
         run: cargo build --release --manifest-path rust_engine/Cargo.toml --target aarch64-apple-darwin
 
@@ -229,6 +264,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
+
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
@@ -262,6 +302,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-linux-android
+
+      - name: Clone bullet3 deps
+        run: |
+          cd rust_engine/deps
+          git clone --depth 1 --branch 3.25 https://github.com/bulletphysics/bullet3.git
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
