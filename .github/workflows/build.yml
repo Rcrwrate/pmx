@@ -384,24 +384,13 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build --no-daemon -x test
 
-      - name: Upload Fabric Mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: mmdskin-fabric-${{ steps.version.outputs.mod_version }}
-          path: |
-            fabric/build/libs/mmdskin-fabric-*.jar
-            !fabric/build/libs/*-dev*.jar
-            !fabric/build/libs/*-sources*.jar
-          if-no-files-found: error
 
       - name: Upload Forge Mod
         uses: actions/upload-artifact@v4
         with:
           name: mmdskin-forge-${{ steps.version.outputs.mod_version }}
           path: |
-            forge/build/libs/mmdskin-forge-*.jar
-            !forge/build/libs/*-dev*.jar
-            !forge/build/libs/*-sources*.jar
+            build/libs/*.jar
           if-no-files-found: error
 
   # ==================== Java 模组构建（通用版：包含所有平台） ====================
@@ -474,33 +463,12 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build --no-daemon -x test
 
-      - name: Rename JARs to universal
-        run: |
-          cd fabric/build/libs
-          for f in mmdskin-fabric-*.jar; do
-            case "$f" in *-dev*|*-sources*) continue;; esac
-            mv "$f" "${f%.jar}-universal.jar"
-          done
-          cd ../../../forge/build/libs
-          for f in mmdskin-forge-*.jar; do
-            case "$f" in *-dev*|*-sources*) continue;; esac
-            mv "$f" "${f%.jar}-universal.jar"
-          done
-
-      - name: Upload Universal Fabric Mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: mmdskin-fabric-${{ steps.version.outputs.mod_version }}-universal
-          path: |
-            fabric/build/libs/*-universal.jar
-          if-no-files-found: error
-
       - name: Upload Universal Forge Mod
         uses: actions/upload-artifact@v4
         with:
           name: mmdskin-forge-${{ steps.version.outputs.mod_version }}-universal
           path: |
-            forge/build/libs/*-universal.jar
+            build/libs/*.jar
           if-no-files-found: error
 
   # ==================== 统一发布 ====================
@@ -516,33 +484,9 @@ jobs:
         with:
           path: artifacts
 
-      - name: Rename artifacts for clarity
-        run: |
-          mv artifacts/native-windows-x64/mmd_engine.dll "artifacts/native-windows-x64/mmd_engine-windows-x64_${GITHUB_REF_NAME}.dll"
-          mv artifacts/native-windows-arm64/mmd_engine.dll "artifacts/native-windows-arm64/mmd_engine-windows-arm64_${GITHUB_REF_NAME}.dll"
-          mv artifacts/native-linux-x64/libmmd_engine.so "artifacts/native-linux-x64/libmmd_engine-linux-x64_${GITHUB_REF_NAME}.so"
-          mv artifacts/native-linux-arm64/libmmd_engine.so "artifacts/native-linux-arm64/libmmd_engine-linux-arm64_${GITHUB_REF_NAME}.so"
-          mv artifacts/native-linux-loongarch64/libmmd_engine.so "artifacts/native-linux-loongarch64/libmmd_engine-linux-loongarch64_${GITHUB_REF_NAME}.so"
-          mv artifacts/native-linux-riscv64/libmmd_engine.so "artifacts/native-linux-riscv64/libmmd_engine-linux-riscv64_${GITHUB_REF_NAME}.so"
-          mv artifacts/native-macos-x64/libmmd_engine.dylib "artifacts/native-macos-x64/libmmd_engine-macos-x64_${GITHUB_REF_NAME}.dylib"
-          mv artifacts/native-macos-arm64/libmmd_engine.dylib "artifacts/native-macos-arm64/libmmd_engine-macos-arm64_${GITHUB_REF_NAME}.dylib"
-          mv artifacts/native-android-arm64/libmmd_engine.so "artifacts/native-android-arm64/libmmd_engine-android-arm64_${GITHUB_REF_NAME}.so"
-          mv artifacts/native-android-amd64/libmmd_engine.so "artifacts/native-android-amd64/libmmd_engine-android-amd64_${GITHUB_REF_NAME}.so"
-
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            artifacts/mmdskin-fabric-*/*.jar
-            artifacts/mmdskin-forge-*/*.jar
-            artifacts/native-windows-x64/*.dll
-            artifacts/native-windows-arm64/*.dll
-            artifacts/native-linux-x64/*.so
-            artifacts/native-linux-arm64/*.so
-            artifacts/native-linux-loongarch64/*.so
-            artifacts/native-linux-riscv64/*.so
-            artifacts/native-macos-x64/*.dylib
-            artifacts/native-macos-arm64/*.dylib
-            artifacts/native-android-arm64/*.so
-            artifacts/native-android-amd64/*.so
+            artifacts/*
           generate_release_notes: true
